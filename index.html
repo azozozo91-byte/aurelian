@@ -139,6 +139,7 @@
     background:var(--navy);color:#F4EFE3;font:inherit;font-size:16.5px;font-weight:700;cursor:pointer;
   }
   .submit:active{transform:translateY(1px)}
+  .submit:disabled{opacity:.55;cursor:default}
   .foot{color:var(--muted);text-align:center;font-size:12px;margin-top:18px}
   #hide-when-done.done{display:none}
   /* thank-you */
@@ -346,12 +347,17 @@
       <h2>شكرًا لك، تم استلام تقييمك بنجاح</h2>
       <p>مساهمتك تساعدنا في تطوير منتجات AURELIAN قبل الإطلاق.</p>
 
-      <div class="send-steps">
-        <b>خطوة أخيرة:</b> اضغط الزر الأخضر وأرسل الرسالة عبر واتساب إلى الشخص الذي سلّمك العينة، حتى يصل تقييمك لفريق AURELIAN.
+      <div class="send-steps" id="autoOk" style="display:none">
+        وصل تقييمك مباشرة لفريق AURELIAN — لا حاجة لأي خطوة إضافية، ويمكنك إغلاق الصفحة الآن.
       </div>
 
-      <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">إرسال التقييم عبر واتساب</a>
-      <button class="btn copy" id="copyBtn" type="button">نسخ التقييم (إذا لم يفتح واتساب)</button>
+      <div id="fallback" style="display:none">
+        <div class="send-steps">
+          <b>تنبيه:</b> تعذر الإرسال التلقائي بسبب الاتصال. اضغط الزر الأخضر وأرسل تقييمك عبر واتساب إلى الشخص الذي سلّمك العينة حتى لا يضيع.
+        </div>
+        <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">إرسال التقييم عبر واتساب</a>
+        <button class="btn copy" id="copyBtn" type="button">نسخ التقييم (إذا لم يفتح واتساب)</button>
+      </div>
       <button class="again" id="againBtn" type="button">تعبئة تقييم جديد</button>
     </div>
   </div>
@@ -361,6 +367,7 @@
 
 <script>
 (function(){
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNK1O3_9Vc4zb2SkXLAIZjUqBVNHpIDGS5ozmBXLqnFZ2xuozO6R6IYlQFqxBemaWH/exec";
   var ITEMS = [
     ["sc","الرائحة",""],
     ["tx","القوام",""],
@@ -506,9 +513,23 @@
 
     document.getElementById("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(lastText);
 
-    document.getElementById("hide-when-done").classList.add("done");
-    document.getElementById("thanks").classList.add("show");
-    window.scrollTo({top:0, behavior:"smooth"});
+    var sbtn = document.querySelector(".submit");
+    sbtn.disabled = true; sbtn.textContent = "جارٍ إرسال تقييمك…";
+
+    function finish(auto){
+      sbtn.disabled = false; sbtn.textContent = "إرسال التقييم";
+      document.getElementById("autoOk").style.display = auto ? "block" : "none";
+      document.getElementById("fallback").style.display = auto ? "none" : "block";
+      document.getElementById("hide-when-done").classList.add("done");
+      document.getElementById("thanks").classList.add("show");
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    var timer = new Promise(function(res){ setTimeout(function(){ res({ok:false}); }, 20000); });
+    var req = fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(data) })
+      .then(function(resp){ return resp.json(); })
+      .catch(function(){ return { ok: false }; });
+    Promise.race([req, timer]).then(function(res){ finish(!!(res && res.ok)); });
   });
 
   document.getElementById("copyBtn").addEventListener("click", function(){

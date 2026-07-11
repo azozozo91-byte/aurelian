@@ -136,16 +136,14 @@
 
 <main class="wrap">
   <h1>لوحة النتائج</h1>
-  <p class="lead">هذه اللوحة خاصة بك — لا ترسل رابطها للمجربين. البيانات تُحفظ في هذا الجهاز والمتصفح تلقائيًا.</p>
+  <p class="lead">هذه اللوحة خاصة بك — لا ترسل رابطها للمجربين. تصل التقييمات هنا تلقائيًا فور إرسالها من النموذج، وتُحفظ نسخة كاملة في جدول Google Sheets في حسابك.</p>
 
   <div class="card">
-    <h2>إضافة تقييمات جديدة</h2>
-    <p class="hint">انسخ رسالة الواتساب التي وصلتك من المجرب (أو كود النتيجة فقط) والصقها هنا. يمكنك لصق عدة رسائل دفعة واحدة.</p>
-    <textarea id="paste" placeholder="الصق هنا رسالة أو أكثر تحتوي كود AUR1|…"></textarea>
-    <div class="btn-row">
-      <button class="btn" id="addBtn">إضافة التقييمات</button>
-      <div class="msg" id="addMsg"></div>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn" id="refreshBtn">تحديث النتائج</button>
+      <div class="msg" id="loadMsg"></div>
     </div>
+    <p class="hint" style="margin:10px 0 0">لحذف تقييم معين: احذف صفّه من جدول Google Sheets ثم اضغط «تحديث النتائج».</p>
   </div>
 
   <div class="tiles" id="tiles"></div>
@@ -189,7 +187,6 @@
     <div class="btn-row">
       <button class="btn" id="csvBtn">تصدير Excel / CSV</button>
       <button class="btn ghost" id="tsvBtn">نسخ كجدول (للصق في Google Sheets)</button>
-      <button class="btn danger" id="clearBtn">مسح كل البيانات</button>
       <div class="msg" id="tblMsg"></div>
     </div>
     <div class="scroll" id="respTable">
@@ -198,13 +195,13 @@
         <tbody id="rows"></tbody>
       </table>
     </div>
-    <div class="empty" id="emptyMsg">لا توجد تقييمات بعد — الصق أول كود نتيجة في الأعلى وستظهر البيانات هنا مباشرة.</div>
+    <div class="empty" id="emptyMsg">لا توجد تقييمات بعد — ستظهر هنا تلقائيًا فور إرسال أول تقييم من النموذج.</div>
   </div>
 </main>
 
 <script>
 (function(){
-  var STORE_KEY = "aurelian_reviews_v1";
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNK1O3_9Vc4zb2SkXLAIZjUqBVNHpIDGS5ozmBXLqnFZ2xuozO6R6IYlQFqxBemaWH/exec";
   var ITEMS = [
     ["sc","الرائحة"],["tx","القوام"],["eu","سهولة الاستخدام"],["fo","الرغوة (شامبو)"],
     ["ab","سهولة الشطف أو الامتصاص"],["sm","النعومة أو الترطيب"],["af","الإحساس بعد الاستخدام"],
@@ -215,26 +212,26 @@
     ["tp","نوع الشعر/البشرة"],["du","مدة الاستخدام"],["fr","عدد مرات الاستخدام"]
   ];
 
-  function load(){
-    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
-    catch(e){ return []; }
-  }
-  function save(list){ localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
-  var reviews = load();
+  var reviews = [];
   var filterProd = "";
 
-  function b64decode(b){ return decodeURIComponent(escape(atob(b))); }
-
-  function parseText(text){
-    var re = /AUR1\|([A-Za-z0-9+\/=]+)/g, m, found = [], badCount = 0;
-    while ((m = re.exec(text))){
-      try {
-        var data = JSON.parse(b64decode(m[1]));
-        if (data && data.v === 1 && data.n && data.pr) found.push({ id: m[1], data: data });
-        else badCount++;
-      } catch(e){ badCount++; }
-    }
-    return { found: found, bad: badCount };
+  function fetchData(){
+    var msg = document.getElementById("loadMsg");
+    msg.className = "msg ok";
+    msg.textContent = "جارٍ تحميل التقييمات…";
+    fetch(SCRIPT_URL).then(function(r){ return r.json(); }).then(function(arr){
+      reviews = [];
+      (arr || []).forEach(function(d, i){
+        if (d && d.v === 1 && d.n && d.pr) reviews.push({ id: "r" + i, data: d });
+      });
+      msg.className = "msg ok";
+      msg.textContent = "تم التحديث — " + reviews.length + " تقييم";
+      renderAll();
+    }).catch(function(){
+      msg.className = "msg bad";
+      msg.textContent = "تعذر تحميل البيانات — تحقق من الاتصال ثم اضغط «تحديث النتائج».";
+      renderAll();
+    });
   }
 
   function rowAvg(r){
@@ -358,7 +355,7 @@
     var h = "";
     COLS.forEach(function(c){ h += '<th>' + c[1] + '</th>'; });
     ITEMS.forEach(function(it){ h += '<th class="num">' + it[1] + '</th>'; });
-    h += '<th class="num">المتوسط</th><th>تهيج؟</th><th>وصف التهيج</th><th>ما أعجبه</th><th>ما لم يعجبه</th><th>تعديل مقترح</th><th>ملاحظات إضافية</th><th>سيشتريه؟</th><th class="num">السعر المقترح</th><th>رأي الإطلاق</th><th></th>';
+    h += '<th class="num">المتوسط</th><th>تهيج؟</th><th>وصف التهيج</th><th>ما أعجبه</th><th>ما لم يعجبه</th><th>تعديل مقترح</th><th>ملاحظات إضافية</th><th>سيشتريه؟</th><th class="num">السعر المقترح</th><th>رأي الإطلاق</th>';
     head.innerHTML = h;
 
     var list = filtered();
@@ -381,7 +378,6 @@
       r += '<td>' + pill(d.buy) + '</td>';
       r += '<td class="num">' + esc(d.price || "—") + '</td>';
       r += '<td>' + pill(d.vd) + '</td>';
-      r += '<td><button class="del" data-id="' + esc(x.id) + '" title="حذف هذا التقييم">✕</button></td>';
       return '<tr>' + r + '</tr>';
     }).join("");
   }
@@ -392,44 +388,10 @@
 
   /* ---------- actions ---------- */
 
-  document.getElementById("addBtn").addEventListener("click", function(){
-    var msg = document.getElementById("addMsg");
-    var res = parseText(document.getElementById("paste").value);
-    var added = 0, dup = 0;
-    res.found.forEach(function(f){
-      if (reviews.some(function(x){ return x.id === f.id; })) dup++;
-      else { reviews.push(f); added++; }
-    });
-    save(reviews);
-    if (added){
-      msg.className = "msg ok";
-      msg.textContent = "تمت إضافة " + added + " تقييم" + (dup ? " — وتم تجاهل " + dup + " مكرر" : "") + ".";
-      document.getElementById("paste").value = "";
-    } else if (dup){
-      msg.className = "msg bad"; msg.textContent = "هذه التقييمات مضافة مسبقًا (" + dup + " مكرر).";
-    } else {
-      msg.className = "msg bad"; msg.textContent = "لم يتم العثور على كود نتيجة صالح — تأكد من لصق الرسالة كاملة بما فيها السطر الذي يبدأ بـ AUR1|";
-    }
-    renderAll();
-  });
+  document.getElementById("refreshBtn").addEventListener("click", fetchData);
 
   document.getElementById("prodFilter").addEventListener("change", function(){
     filterProd = this.value; renderAll();
-  });
-
-  document.getElementById("rows").addEventListener("click", function(ev){
-    var btn = ev.target.closest("button.del");
-    if (!btn) return;
-    if (!confirm("حذف هذا التقييم نهائيًا؟")) return;
-    var id = btn.getAttribute("data-id");
-    reviews = reviews.filter(function(x){ return x.id !== id; });
-    save(reviews); renderAll();
-  });
-
-  document.getElementById("clearBtn").addEventListener("click", function(){
-    if (!reviews.length) return;
-    if (!confirm("سيتم حذف جميع التقييمات (" + reviews.length + ") من هذا الجهاز نهائيًا. متأكد؟")) return;
-    reviews = []; save(reviews); renderAll();
   });
 
   function exportRows(){
@@ -481,6 +443,7 @@
   });
 
   renderAll();
+  fetchData();
 })();
 </script>
 

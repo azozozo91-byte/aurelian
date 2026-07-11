@@ -185,7 +185,7 @@
     <h2>جميع التقييمات</h2>
     <p class="hint">كل تقييم في صف مستقل. مرّر الجدول يمينًا ويسارًا لعرض كل الأعمدة.</p>
     <div class="btn-row">
-      <button class="btn" id="csvBtn">تصدير Excel / CSV</button>
+      <button class="btn" id="csvBtn">تصدير Excel</button>
       <button class="btn ghost" id="tsvBtn">نسخ كجدول (للصق في Google Sheets)</button>
       <button class="btn danger" id="clearBtn">مسح كل التقييمات</button>
       <div class="msg" id="tblMsg"></div>
@@ -200,6 +200,7 @@
   </div>
 </main>
 
+<script src="xlsx.full.min.js"></script>
 <script>
 (function(){
   var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxy8rpNp_Slfa2qnWJWphKiq_wPmICHNWXmNrsIxzX0ByOKl4sw66csuVct2FDN4zOC/exec";
@@ -438,19 +439,44 @@
     return { headers: headers, rows: rows };
   }
 
-  document.getElementById("csvBtn").addEventListener("click", function(){
-    var ex = exportRows();
+  function exportName(ext){
+    return "aurelian-reviews-" + new Date().toISOString().slice(0,10) + (filterProd ? "-" + filterProd : "") + "." + ext;
+  }
+
+  function exportCsvFallback(ex, msg){
     function cell(v){ return '"' + String(v).replace(/"/g, '""') + '"'; }
-    var csv = "﻿" + [ex.headers.map(cell).join(",")]
+    var csv = "﻿sep=,\r\n" + [ex.headers.map(cell).join(",")]
       .concat(ex.rows.map(function(r){ return r.map(cell).join(","); })).join("\r\n");
     var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "aurelian-reviews-" + new Date().toISOString().slice(0,10) + (filterProd ? "-" + filterProd : "") + ".csv";
+    a.download = exportName("csv");
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(a.href);
+    msg.className = "msg ok"; msg.textContent = "تم تنزيل ملف CSV.";
+  }
+
+  document.getElementById("csvBtn").addEventListener("click", function(){
     var msg = document.getElementById("tblMsg");
-    msg.className = "msg ok"; msg.textContent = "تم تنزيل ملف CSV — يفتح مباشرة في Excel.";
+    var ex = exportRows();
+    if (typeof XLSX === "undefined"){ exportCsvFallback(ex, msg); return; }
+    var avgIdx = COLS.length + ITEMS.length;
+    var rows = ex.rows.map(function(r){
+      return r.map(function(v, i){
+        if (i === avgIdx){ var f = parseFloat(v); return isNaN(f) ? "" : f; }
+        return v;
+      });
+    });
+    var ws = XLSX.utils.aoa_to_sheet([ex.headers].concat(rows));
+    ws["!cols"] = ex.headers.map(function(h){
+      return { wch: Math.max(12, Math.min(28, String(h).length + 6)) };
+    });
+    var wb = XLSX.utils.book_new();
+    wb.Workbook = { Views: [{ RTL: true }] };
+    XLSX.utils.book_append_sheet(wb, ws, "AURELIAN");
+    XLSX.writeFile(wb, exportName("xlsx"));
+    msg.className = "msg ok";
+    msg.textContent = "تم تنزيل ملف Excel — يفتح بأعمدة سليمة وعربية صحيحة.";
   });
 
   document.getElementById("tsvBtn").addEventListener("click", function(){

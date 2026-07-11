@@ -143,7 +143,7 @@
       <button class="btn" id="refreshBtn">تحديث النتائج</button>
       <div class="msg" id="loadMsg"></div>
     </div>
-    <p class="hint" style="margin:10px 0 0">لحذف تقييم معين: احذف صفّه من جدول Google Sheets ثم اضغط «تحديث النتائج».</p>
+    <p class="hint" style="margin:10px 0 0">لحذف تقييم معين اضغط ✕ بجانبه في الجدول أدناه — الحذف يشمل جدول Google Sheets أيضًا.</p>
   </div>
 
   <div class="tiles" id="tiles"></div>
@@ -187,6 +187,7 @@
     <div class="btn-row">
       <button class="btn" id="csvBtn">تصدير Excel / CSV</button>
       <button class="btn ghost" id="tsvBtn">نسخ كجدول (للصق في Google Sheets)</button>
+      <button class="btn danger" id="clearBtn">مسح كل التقييمات</button>
       <div class="msg" id="tblMsg"></div>
     </div>
     <div class="scroll" id="respTable">
@@ -201,7 +202,8 @@
 
 <script>
 (function(){
-  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNK1O3_9Vc4zb2SkXLAIZjUqBVNHpIDGS5ozmBXLqnFZ2xuozO6R6IYlQFqxBemaWH/exec";
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxy8rpNp_Slfa2qnWJWphKiq_wPmICHNWXmNrsIxzX0ByOKl4sw66csuVct2FDN4zOC/exec";
+  var DELETE_KEY = "aur-x9k4-del";
   var ITEMS = [
     ["sc","الرائحة"],["tx","القوام"],["eu","سهولة الاستخدام"],["fo","الرغوة (شامبو)"],
     ["ab","سهولة الشطف أو الامتصاص"],["sm","النعومة أو الترطيب"],["af","الإحساس بعد الاستخدام"],
@@ -222,7 +224,7 @@
     fetch(SCRIPT_URL).then(function(r){ return r.json(); }).then(function(arr){
       reviews = [];
       (arr || []).forEach(function(d, i){
-        if (d && d.v === 1 && d.n && d.pr) reviews.push({ id: "r" + i, data: d });
+        if (d && d.v === 1 && d.n && d.pr) reviews.push({ id: "r" + i, row: d._row || 0, data: d });
       });
       msg.className = "msg ok";
       msg.textContent = "تم التحديث — " + reviews.length + " تقييم";
@@ -355,7 +357,7 @@
     var h = "";
     COLS.forEach(function(c){ h += '<th>' + c[1] + '</th>'; });
     ITEMS.forEach(function(it){ h += '<th class="num">' + it[1] + '</th>'; });
-    h += '<th class="num">المتوسط</th><th>تهيج؟</th><th>وصف التهيج</th><th>ما أعجبه</th><th>ما لم يعجبه</th><th>تعديل مقترح</th><th>ملاحظات إضافية</th><th>سيشتريه؟</th><th class="num">السعر المقترح</th><th>رأي الإطلاق</th>';
+    h += '<th class="num">المتوسط</th><th>تهيج؟</th><th>وصف التهيج</th><th>ما أعجبه</th><th>ما لم يعجبه</th><th>تعديل مقترح</th><th>ملاحظات إضافية</th><th>سيشتريه؟</th><th class="num">السعر المقترح</th><th>رأي الإطلاق</th><th></th>';
     head.innerHTML = h;
 
     var list = filtered();
@@ -378,6 +380,7 @@
       r += '<td>' + pill(d.buy) + '</td>';
       r += '<td class="num">' + esc(d.price || "—") + '</td>';
       r += '<td>' + pill(d.vd) + '</td>';
+      r += '<td>' + (x.row ? '<button class="del" data-row="' + x.row + '" title="حذف هذا التقييم">✕</button>' : '') + '</td>';
       return '<tr>' + r + '</tr>';
     }).join("");
   }
@@ -392,6 +395,31 @@
 
   document.getElementById("prodFilter").addEventListener("change", function(){
     filterProd = this.value; renderAll();
+  });
+
+  function remoteDelete(row){
+    var msg = document.getElementById("tblMsg");
+    msg.className = "msg ok"; msg.textContent = "جارٍ الحذف…";
+    fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ a: "del", k: DELETE_KEY, row: row }) })
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if (res && res.ok){ msg.textContent = "تم الحذف."; fetchData(); }
+        else { msg.className = "msg bad"; msg.textContent = "تعذر الحذف — تأكد من تحديث كود Apps Script للنسخة الأخيرة."; }
+      })
+      .catch(function(){ msg.className = "msg bad"; msg.textContent = "تعذر الاتصال — أعد المحاولة."; });
+  }
+
+  document.getElementById("rows").addEventListener("click", function(ev){
+    var btn = ev.target.closest("button.del");
+    if (!btn) return;
+    if (!confirm("سيتم حذف هذا التقييم نهائيًا من جدول Google أيضًا. متأكد؟")) return;
+    remoteDelete(parseInt(btn.getAttribute("data-row"), 10));
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    if (!reviews.length) return;
+    if (!confirm("سيتم حذف جميع التقييمات (" + reviews.length + ") نهائيًا من جدول Google أيضًا. متأكد؟")) return;
+    remoteDelete("all");
   });
 
   function exportRows(){

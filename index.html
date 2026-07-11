@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تقييم عينات AURELIAN | اورالين</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --navy:#0F1B33;
+    --navy-deep:#0A1326;
+    --page:#F5F1E8;
+    --card:#FFFFFF;
+    --ink:#22293A;
+    --muted:#7A7F8E;
+    --gold:#B99A55;
+    --gold-ink:#8F7434;
+    --gold-soft:#E9DFC6;
+    --line:#E5DECD;
+    --field:#FBF9F4;
+    --field-line:#D9D2C0;
+    --danger:#B4483E;
+    --on-navy:#F4EFE3;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --page:#0A1326;
+      --card:#14203A;
+      --ink:#ECE8DC;
+      --muted:#98A0B2;
+      --gold:#C9AC69;
+      --gold-ink:#D5BC80;
+      --gold-soft:#3a3450;
+      --line:#25314D;
+      --field:#0F1930;
+      --field-line:#313D5C;
+      --danger:#E08078;
+    }
+  }
+  :root[data-theme="light"]{
+    --page:#F5F1E8; --card:#FFFFFF; --ink:#22293A; --muted:#7A7F8E;
+    --gold:#B99A55; --gold-ink:#8F7434; --gold-soft:#E9DFC6;
+    --line:#E5DECD; --field:#FBF9F4; --field-line:#D9D2C0; --danger:#B4483E;
+  }
+  :root[data-theme="dark"]{
+    --page:#0A1326; --card:#14203A; --ink:#ECE8DC; --muted:#98A0B2;
+    --gold:#C9AC69; --gold-ink:#D5BC80; --gold-soft:#3a3450;
+    --line:#25314D; --field:#0F1930; --field-line:#313D5C; --danger:#E08078;
+  }
+  *{box-sizing:border-box}
+  html{direction:rtl}
+  body{
+    margin:0; background:var(--page); color:var(--ink);
+    font-family:"SF Arabic","Segoe UI","Geeza Pro",Tahoma,Arial,sans-serif;
+    line-height:1.65; -webkit-text-size-adjust:100%;
+  }
+  .brand{
+    background:var(--navy); color:var(--on-navy);
+    padding:44px 20px 38px; text-align:center;
+  }
+  .brand .mark{width:64px;height:64px;margin:0 auto 16px;color:var(--on-navy)}
+  .brand .mark svg{width:100%;height:100%;display:block}
+  .wordmark{
+    font-size:22px; letter-spacing:.45em; text-indent:.45em;
+    font-weight:300; color:#FDFCF8; direction:ltr;
+  }
+  .brand .ar{margin-top:6px; font-size:14px; color:#C9AE6E}
+  .brand .rule{width:56px;height:1px;background:#C9AE6E;margin:18px auto 0;opacity:.8}
+  .wrap{max-width:620px;margin:0 auto;padding:0 16px 64px}
+  .intro{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    margin-top:-18px; padding:22px 20px; box-shadow:0 10px 30px rgba(15,27,51,.07);
+  }
+  h1{font-size:20px;margin:0 0 10px;font-weight:700}
+  .intro p{margin:0;color:var(--muted);font-size:14.5px}
+  .intro .safety{
+    margin-top:14px;padding:10px 14px;border-radius:10px;font-size:13.5px;
+    background:var(--field);border-right:3px solid var(--gold);color:var(--ink);
+  }
+  .section{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    margin-top:18px;padding:22px 20px;
+  }
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .sec-head .kicker{
+    font-size:11.5px;letter-spacing:.14em;color:var(--gold-ink);font-weight:700;
+  }
+  .sec-head h2{font-size:17px;margin:0;font-weight:700}
+  .sec-sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+  label.f{display:block;margin-top:14px;font-size:14px;font-weight:600}
+  label.f .opt{color:var(--muted);font-weight:400;font-size:12.5px}
+  input[type=text],input[type=tel],select,textarea{
+    width:100%;margin-top:6px;padding:11px 12px;font:inherit;font-size:15px;
+    color:var(--ink);background:var(--field);
+    border:1px solid var(--field-line);border-radius:10px;
+  }
+  textarea{resize:vertical;min-height:64px}
+  input:focus,select:focus,textarea:focus,button:focus-visible{
+    outline:2px solid var(--gold);outline-offset:1px;
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media (max-width:430px){.row2{grid-template-columns:1fr}}
+  /* rating rows */
+  .rate{padding:13px 0;border-bottom:1px solid var(--line)}
+  .rate:last-of-type{border-bottom:0;padding-bottom:4px}
+  .rate .q{font-size:14.5px;font-weight:600;margin-bottom:9px;display:flex;justify-content:space-between;gap:8px}
+  .rate .q .hint{color:var(--muted);font-weight:400;font-size:12.5px}
+  .dots{display:flex;gap:8px;align-items:center}
+  .dots input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .dots label{
+    width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:1px solid var(--field-line);background:var(--field);color:var(--muted);
+    font-size:15px;font-weight:600;cursor:pointer;user-select:none;
+    transition:background .15s,color .15s,border-color .15s;
+    font-variant-numeric:tabular-nums;
+  }
+  .dots label.na{width:auto;padding:0 13px;border-radius:21px;font-size:13px}
+  .dots input:checked + label{
+    background:var(--navy);border-color:var(--navy);color:#F4EFE3;
+  }
+  .dots input:focus-visible + label{outline:2px solid var(--gold);outline-offset:1px}
+  @media (max-width:390px){.dots label{width:38px;height:38px}}
+  /* choice chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chips input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .chips label{
+    padding:9px 16px;border-radius:22px;border:1px solid var(--field-line);
+    background:var(--field);color:var(--ink);font-size:14px;cursor:pointer;user-select:none;
+  }
+  .chips input:checked + label{background:var(--navy);border-color:var(--navy);color:#F4EFE3}
+  .chips input:focus-visible + label{outline:2px solid var(--gold);outline-offset:1px}
+  .err{color:var(--danger);font-size:12.5px;margin-top:6px;display:none}
+  .invalid .err{display:block}
+  .scale-note{
+    display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:12.5px;
+    background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:4px;
+  }
+  .submit{
+    display:block;width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;
+    background:var(--navy);color:#F4EFE3;font:inherit;font-size:16.5px;font-weight:700;cursor:pointer;
+  }
+  .submit:active{transform:translateY(1px)}
+  .foot{color:var(--muted);text-align:center;font-size:12px;margin-top:18px}
+  #hide-when-done.done{display:none}
+  /* thank-you */
+  #thanks{display:none}
+  #thanks.show{display:block}
+  .thanks-card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    margin-top:18px;padding:30px 22px;text-align:center;
+  }
+  .thanks-card .tmark{width:54px;height:54px;margin:0 auto 14px;color:var(--gold)}
+  .thanks-card h2{font-size:19px;margin:0 0 8px}
+  .thanks-card p{color:var(--muted);font-size:14.5px;margin:0}
+  .send-steps{
+    text-align:right;background:var(--field);border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;margin-top:18px;font-size:13.5px;color:var(--ink);
+  }
+  .btn{
+    display:block;width:100%;margin-top:12px;padding:14px;border-radius:12px;text-align:center;
+    font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;text-decoration:none;border:0;
+  }
+  .btn.wa{background:#1E7A52;color:#fff}
+  .btn.copy{background:var(--card);color:var(--ink);border:1px solid var(--field-line)}
+  .btn.copy.ok{border-color:var(--gold);color:var(--gold-ink)}
+  .again{display:inline-block;margin-top:16px;color:var(--muted);font-size:13px;text-decoration:underline;background:none;border:0;cursor:pointer;font-family:inherit}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<header class="brand">
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="48" cy="48" r="45" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <path d="M48 26 L70 70 H56.5 L48 52.5 L39.5 70 H26 Z" fill="currentColor"/>
+    </svg>
+  </div>
+  <div class="wordmark" aria-label="AURELIAN">AURELIAN</div>
+  <div class="ar">اورالين — منتجات عناية فاخرة</div>
+  <div class="rule"></div>
+</header>
+
+<main class="wrap">
+  <div id="hide-when-done">
+    <div class="intro">
+      <h1>نموذج تقييم عينات المنتجات</h1>
+      <p>شكرًا لتجربتك إحدى عينات منتجات AURELIAN. نرجو تعبئة هذا التقييم بصدق ووضوح، فالهدف هو تحسين المنتج قبل إطلاقه في السوق. تعبئة النموذج تستغرق ٣ إلى ٥ دقائق.</p>
+      <div class="safety">يرجى التوقف عن استخدام المنتج فورًا في حال ظهور أي تهيج أو حكة أو احمرار واضح.</div>
+    </div>
+
+    <form id="f" novalidate>
+      <!-- القسم الأول -->
+      <section class="section" id="s1">
+        <div class="sec-head"><span class="kicker">١</span><h2>بيانات المجرب</h2></div>
+
+        <label class="f" for="name">الاسم</label>
+        <input type="text" id="name" autocomplete="name" placeholder="الاسم الكامل">
+        <div class="err" id="e-name">فضلًا اكتب الاسم.</div>
+
+        <div class="row2">
+          <div>
+            <label class="f" for="phone">رقم الجوال <span class="opt">(اختياري)</span></label>
+            <input type="tel" id="phone" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx">
+          </div>
+          <div>
+            <label class="f" for="age">العمر <span class="opt">(اختياري)</span></label>
+            <input type="text" id="age" inputmode="numeric" placeholder="مثال: 27">
+          </div>
+        </div>
+
+        <label class="f" for="type">نوع الشعر / البشرة</label>
+        <select id="type">
+          <option value="" selected disabled>اختر النوع الأقرب</option>
+          <optgroup label="نوع الشعر">
+            <option>شعر دهني</option>
+            <option>شعر جاف</option>
+            <option>شعر عادي</option>
+            <option>شعر مصبوغ / معالج</option>
+            <option>شعر مجعد</option>
+          </optgroup>
+          <optgroup label="نوع البشرة">
+            <option>بشرة جافة</option>
+            <option>بشرة عادية</option>
+            <option>بشرة دهنية</option>
+            <option>بشرة حساسة</option>
+          </optgroup>
+        </select>
+        <div class="err" id="e-type">فضلًا اختر نوع الشعر أو البشرة.</div>
+
+        <label class="f" for="product">اسم المنتج الذي تم تجربته</label>
+        <select id="product">
+          <option value="" selected disabled>اختر المنتج</option>
+          <option>شامبو</option>
+          <option>بلسم</option>
+          <option>سيروم شعر</option>
+          <option>لوشن جسم</option>
+          <option>كريم جسم</option>
+          <option value="other">منتج آخر…</option>
+        </select>
+        <input type="text" id="productOther" placeholder="اكتب اسم المنتج" style="display:none">
+        <div class="err" id="e-product">فضلًا اختر المنتج.</div>
+
+        <div class="row2">
+          <div>
+            <label class="f" for="duration">مدة الاستخدام</label>
+            <select id="duration">
+              <option value="" selected disabled>اختر المدة</option>
+              <option>أقل من أسبوع</option>
+              <option>أسبوع إلى أسبوعين</option>
+              <option>أكثر من أسبوعين</option>
+            </select>
+            <div class="err" id="e-duration">فضلًا اختر المدة.</div>
+          </div>
+          <div>
+            <label class="f" for="freq">عدد مرات الاستخدام</label>
+            <select id="freq">
+              <option value="" selected disabled>اختر العدد</option>
+              <option>مرة إلى مرتين</option>
+              <option>3 إلى 5 مرات</option>
+              <option>6 إلى 10 مرات</option>
+              <option>أكثر من 10 مرات</option>
+            </select>
+            <div class="err" id="e-freq">فضلًا اختر عدد المرات.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم الثاني -->
+      <section class="section" id="s2">
+        <div class="sec-head"><span class="kicker">٢</span><h2>التقييم من 1 إلى 5</h2></div>
+        <p class="sec-sub">اختر رقمًا لكل بند.</p>
+        <div class="scale-note">
+          <span>1 = ضعيف جدًا</span><span>2 = ضعيف</span><span>3 = مقبول</span><span>4 = جيد</span><span>5 = ممتاز</span>
+        </div>
+        <div id="ratings"></div>
+      </section>
+
+      <!-- القسم الثالث -->
+      <section class="section" id="s3">
+        <div class="sec-head"><span class="kicker">٣</span><h2>السلامة والملاحظات</h2></div>
+
+        <label class="f">هل ظهر أي تهيج أو حكة أو احمرار؟</label>
+        <div class="chips" id="irr">
+          <input type="radio" name="irr" id="irr-no" value="لا"><label for="irr-no">لا</label>
+          <input type="radio" name="irr" id="irr-yes" value="نعم"><label for="irr-yes">نعم</label>
+        </div>
+        <div class="err" id="e-irr">فضلًا اختر إجابة.</div>
+
+        <div id="irrNoteWrap" style="display:none">
+          <label class="f" for="irrNote">اشرح الملاحظة</label>
+          <textarea id="irrNote" placeholder="مثال: حكة خفيفة في فروة الرأس بعد ثاني استخدام"></textarea>
+          <div class="err" id="e-irrNote">فضلًا اشرح الملاحظة.</div>
+        </div>
+
+        <label class="f" for="liked">ما أكثر شيء أعجبك في المنتج؟ <span class="opt">(اختياري)</span></label>
+        <textarea id="liked" rows="2"></textarea>
+
+        <label class="f" for="disliked">ما أكثر شيء لم يعجبك؟ <span class="opt">(اختياري)</span></label>
+        <textarea id="disliked" rows="2"></textarea>
+
+        <label class="f" for="suggest">ما التعديل الذي تقترحه قبل الإطلاق؟ <span class="opt">(اختياري)</span></label>
+        <textarea id="suggest" rows="2"></textarea>
+      </section>
+
+      <!-- القسم الرابع -->
+      <section class="section" id="s4">
+        <div class="sec-head"><span class="kicker">٤</span><h2>قرار الشراء</h2></div>
+
+        <label class="f">هل ستشتري المنتج إذا توفر في السوق؟</label>
+        <div class="chips" id="buy">
+          <input type="radio" name="buy" id="buy-yes" value="نعم"><label for="buy-yes">نعم</label>
+          <input type="radio" name="buy" id="buy-maybe" value="ربما"><label for="buy-maybe">ربما</label>
+          <input type="radio" name="buy" id="buy-no" value="لا"><label for="buy-no">لا</label>
+        </div>
+        <div class="err" id="e-buy">فضلًا اختر إجابة.</div>
+
+        <label class="f" for="price">ما السعر المناسب من وجهة نظرك؟ <span class="opt">(بالريال — اختياري)</span></label>
+        <input type="text" id="price" inputmode="decimal" placeholder="مثال: 65">
+
+        <label class="f">هل تنصح بإطلاق المنتج كما هو؟</label>
+        <div class="chips" id="verdict">
+          <input type="radio" name="verdict" id="vd-1" value="مناسب للإطلاق"><label for="vd-1">مناسب للإطلاق</label>
+          <input type="radio" name="verdict" id="vd-2" value="يحتاج تعديل بسيط"><label for="vd-2">يحتاج تعديل بسيط</label>
+          <input type="radio" name="verdict" id="vd-3" value="يحتاج تعديل كبير"><label for="vd-3">يحتاج تعديل كبير</label>
+        </div>
+        <div class="err" id="e-verdict">فضلًا اختر إجابة.</div>
+
+        <label class="f" for="extra">ملاحظات إضافية <span class="opt">(اختياري)</span></label>
+        <textarea id="extra" rows="3" placeholder="اكتب هنا أي ملاحظة أو تجربة لم يغطها التقييم أعلاه"></textarea>
+
+        <button type="submit" class="submit">إرسال التقييم</button>
+      </section>
+    </form>
+  </div>
+
+  <!-- شاشة الشكر -->
+  <div id="thanks">
+    <div class="thanks-card">
+      <div class="tmark" aria-hidden="true">
+        <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="48" cy="48" r="45" fill="none" stroke="currentColor" stroke-width="2.4"/>
+          <path d="M48 26 L70 70 H56.5 L48 52.5 L39.5 70 H26 Z" fill="currentColor"/>
+        </svg>
+      </div>
+      <h2>شكرًا لك، تم استلام تقييمك بنجاح</h2>
+      <p>مساهمتك تساعدنا في تطوير منتجات AURELIAN قبل الإطلاق.</p>
+
+      <div class="send-steps">
+        <b>خطوة أخيرة:</b> اضغط الزر الأخضر وأرسل الرسالة عبر واتساب إلى الشخص الذي سلّمك العينة، حتى يصل تقييمك لفريق AURELIAN.
+      </div>
+
+      <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener">إرسال التقييم عبر واتساب</a>
+      <button class="btn copy" id="copyBtn" type="button">نسخ التقييم (إذا لم يفتح واتساب)</button>
+      <button class="again" id="againBtn" type="button">تعبئة تقييم جديد</button>
+    </div>
+  </div>
+
+  <p class="foot">AURELIAN · اورالين — نموذج تقييم داخلي لعينات ما قبل الإطلاق</p>
+</main>
+
+<script>
+(function(){
+  var ITEMS = [
+    ["sc","الرائحة",""],
+    ["tx","القوام",""],
+    ["eu","سهولة الاستخدام",""],
+    ["fo","الرغوة","للشامبو فقط"],
+    ["ab","سهولة الشطف أو الامتصاص",""],
+    ["sm","النعومة أو الترطيب",""],
+    ["af","الإحساس بعد الاستخدام مباشرة",""],
+    ["re","النتيجة بعد عدة استخدامات",""],
+    ["pk","شكل العبوة",""],
+    ["ov","الانطباع العام عن المنتج",""]
+  ];
+
+  var box = document.getElementById("ratings");
+  ITEMS.forEach(function(it){
+    var key = it[0], label = it[1], hint = it[2];
+    var div = document.createElement("div");
+    div.className = "rate";
+    div.id = "rate-" + key;
+    var h = '<div class="q"><span>' + label + '</span>' + (hint ? '<span class="hint">' + hint + '</span>' : '') + '</div>';
+    h += '<div class="dots" role="radiogroup" aria-label="' + label + '">';
+    for (var v = 1; v <= 5; v++){
+      var id = key + "-" + v;
+      h += '<input type="radio" name="r-' + key + '" id="' + id + '" value="' + v + '">' +
+           '<label for="' + id + '">' + v + '</label>';
+    }
+    if (key === "fo"){
+      h += '<input type="radio" name="r-fo" id="fo-na" value="na">' +
+           '<label for="fo-na" class="na">لا ينطبق</label>';
+    }
+    h += '</div><div class="err">فضلًا اختر تقييمًا لهذا البند.</div>';
+    div.innerHTML = h;
+    box.appendChild(div);
+  });
+
+  var productSel = document.getElementById("product");
+  var productOther = document.getElementById("productOther");
+  productSel.addEventListener("change", function(){
+    productOther.style.display = productSel.value === "other" ? "block" : "none";
+  });
+
+  document.getElementById("irr").addEventListener("change", function(){
+    var yes = document.getElementById("irr-yes").checked;
+    document.getElementById("irrNoteWrap").style.display = yes ? "block" : "none";
+  });
+
+  function radioVal(name){
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+  function b64encode(str){
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+
+  var lastText = "";
+
+  document.getElementById("f").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var bad = [];
+
+    var name = document.getElementById("name").value.trim();
+
+    function need(cond, errId){
+      var e = document.getElementById(errId);
+      e.style.display = cond ? "block" : "none";
+      if (cond) bad.push(e);
+      return cond;
+    }
+
+    need(!name, "e-name");
+    var type = document.getElementById("type").value;
+    need(!type, "e-type");
+    var product = productSel.value === "other" ? productOther.value.trim() : productSel.value;
+    need(!product, "e-product");
+    var duration = document.getElementById("duration").value;
+    need(!duration, "e-duration");
+    var freq = document.getElementById("freq").value;
+    need(!freq, "e-freq");
+
+    var ratings = {};
+    ITEMS.forEach(function(it){
+      var key = it[0];
+      var v = radioVal("r-" + key);
+      var row = document.getElementById("rate-" + key);
+      var err = row.querySelector(".err");
+      var missing = !v;
+      err.style.display = missing ? "block" : "none";
+      if (missing) bad.push(err);
+      ratings[key] = v === "na" ? "na" : (v ? parseInt(v, 10) : null);
+    });
+
+    var irr = radioVal("irr");
+    need(!irr, "e-irr");
+    var irrNote = document.getElementById("irrNote").value.trim();
+    need(irr === "نعم" && !irrNote, "e-irrNote");
+
+    var buy = radioVal("buy");
+    need(!buy, "e-buy");
+    var verdict = radioVal("verdict");
+    need(!verdict, "e-verdict");
+
+    if (bad.length){
+      bad[0].scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+
+    var now = new Date();
+    var data = {
+      v: 1,
+      d: now.toISOString().slice(0,10),
+      t: now.toTimeString().slice(0,5),
+      n: name,
+      ph: document.getElementById("phone").value.trim(),
+      age: document.getElementById("age").value.trim(),
+      tp: type,
+      pr: product,
+      du: duration,
+      fr: freq,
+      r: ratings,
+      ir: irr,
+      irn: irr === "نعم" ? irrNote : "",
+      lk: document.getElementById("liked").value.trim(),
+      dk: document.getElementById("disliked").value.trim(),
+      sg: document.getElementById("suggest").value.trim(),
+      buy: buy,
+      price: document.getElementById("price").value.trim(),
+      vd: verdict,
+      xn: document.getElementById("extra").value.trim()
+    };
+
+    var code = "AUR1|" + b64encode(JSON.stringify(data));
+    var ovTxt = ratings.ov ? ratings.ov + "/5" : "-";
+    lastText =
+      "✦ تقييم عينات AURELIAN ✦\n" +
+      "الاسم: " + name + "\n" +
+      "المنتج: " + product + "\n" +
+      "الانطباع العام: " + ovTxt + "\n" +
+      "قرار الشراء: " + buy + " · " + verdict + "\n" +
+      "التاريخ: " + data.d + "\n" +
+      "———\n" +
+      "كود النتيجة (يُلصق في لوحة نتائج AURELIAN كما هو، دون تعديل):\n" +
+      code;
+
+    document.getElementById("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(lastText);
+
+    document.getElementById("hide-when-done").classList.add("done");
+    document.getElementById("thanks").classList.add("show");
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var btn = this;
+    function ok(){ btn.textContent = "تم النسخ ✓ — الصقه في محادثة واتساب"; btn.classList.add("ok"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastText).then(ok, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = lastText; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand("copy"); ok(); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+
+  document.getElementById("againBtn").addEventListener("click", function(){
+    document.getElementById("f").reset();
+    document.getElementById("irrNoteWrap").style.display = "none";
+    productOther.style.display = "none";
+    document.querySelectorAll(".err").forEach(function(e){ e.style.display = "none"; });
+    document.getElementById("hide-when-done").classList.remove("done");
+    document.getElementById("thanks").classList.remove("show");
+    window.scrollTo({top:0});
+  });
+})();
+</script>
+
+</body>
+</html>
